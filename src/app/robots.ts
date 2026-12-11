@@ -1,16 +1,15 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://acredesk-real-estate.vercel.app";
+
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: [
-          "/admin/",
-          "/dashboard/",
-          "/api/",
-        ],
+        disallow: ["/admin/", "/dashboard/", "/api/"],
       },
       {
         // Block automated AI scrapers and data-harvesting bots from scraping listings and code
@@ -26,6 +25,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/"],
       },
     ],
-    sitemap: "https://acredesk.vercel.app/sitemap.xml",
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

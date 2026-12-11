@@ -32,7 +32,7 @@ export const INDIAN_CITY_COORDINATES: Record<string, { lat: number; lng: number 
  * Universal PostGIS Geometry parser
  * Handles PostGIS EWKB binary hex strings, WKT POINT(lng lat), or city name lookups
  */
-export function parseGeoCoordinates(rawLatLng: any, city?: string, address?: string): { lat: number; lng: number } {
+export function parseGeoCoordinates(rawLatLng: unknown, city?: string, _address?: string): { lat: number; lng: number } {
   if (typeof rawLatLng === "string") {
     // 1. Check if rawLatLng is a PostGIS EWKB hex string (starts with 01010000...)
     if (rawLatLng.length >= 32 && /^[0-9a-fA-F]+$/.test(rawLatLng)) {
@@ -50,7 +50,7 @@ export function parseGeoCoordinates(rawLatLng: any, city?: string, address?: str
 
         const isLittleEndian = hex.substr(0, 2) === "01";
         // Type check & SRID offset
-        let offsetHex = 18; // 9 bytes * 2
+        const offsetHex = 18; // 9 bytes * 2
         const lngHex = hex.substr(offsetHex, 16);
         const latHex = hex.substr(offsetHex + 16, 16);
 

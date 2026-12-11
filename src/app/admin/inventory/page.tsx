@@ -19,15 +19,35 @@ import { createProperty, updateProperty, getPublishedProperties, deleteProperty 
 import Link from "next/link";
 import { parseGeoCoordinates } from "@/lib/utils";
 
+interface InventoryProperty {
+  id: string;
+  title: string;
+  type: string;
+  price: number;
+  address: string;
+  city: string;
+  lat_lng?: unknown;
+  status?: string;
+  media_urls?: string[];
+  specs?: {
+    sub_type?: string;
+    description?: string;
+    bedrooms?: number;
+    bathrooms?: number;
+    area?: string;
+  };
+  created_at?: string;
+}
+
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 
 export default function InventoryPage() {
   const [isAdding, setIsAdding] = useState(false);
-  const [editingProperty, setEditingProperty] = useState<any | null>(null);
+  const [editingProperty, setEditingProperty] = useState<InventoryProperty | null>(null);
   const [fileError, setFileError] = useState("");
   const [fileName, setFileName] = useState("");
-  const [properties, setProperties] = useState<any[]>([]);
-  const [isPending, startTransition] = useTransition();
+  const [properties, setProperties] = useState<InventoryProperty[]>([]);
+  const [, startTransition] = useTransition();
 
   const [createError, setCreateError] = useState("");
   const [updateError, setUpdateError] = useState("");
@@ -38,7 +58,7 @@ export default function InventoryPage() {
     try {
       const res = await getPublishedProperties();
       if (res.success && res.data) {
-        setProperties(res.data);
+        setProperties(res.data as InventoryProperty[]);
       }
     } catch (e) {
       console.error("Failed to load inventory:", e);
@@ -46,7 +66,19 @@ export default function InventoryPage() {
   };
 
   useEffect(() => {
-    fetchLiveProperties();
+    let active = true;
+    getPublishedProperties()
+      .then((res) => {
+        if (active && res.success && res.data) {
+          setProperties(res.data as InventoryProperty[]);
+        }
+      })
+      .catch((e) => {
+        console.error("Failed to load inventory:", e);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,7 +115,8 @@ export default function InventoryPage() {
     if (res.error) {
       setCreateError(res.error);
     } else if (res.success && res.data) {
-      setProperties((prev) => [res.data, ...prev]);
+      const createdProp = res.data as unknown as InventoryProperty;
+      setProperties((prev) => [createdProp, ...prev]);
       setIsAdding(false);
       setFileName("");
       setSuccessMsg("Property successfully published to the live portal!");
@@ -105,8 +138,9 @@ export default function InventoryPage() {
     if (res.error) {
       setUpdateError(res.error);
     } else if (res.success && res.data) {
+      const updatedProp = res.data as unknown as InventoryProperty;
       setProperties((prev) =>
-        prev.map((p) => (p.id === res.data.id ? res.data : p))
+        prev.map((p) => (p.id === updatedProp.id ? updatedProp : p))
       );
       setEditingProperty(null);
       setSuccessMsg("Property details updated successfully!");
@@ -126,7 +160,7 @@ export default function InventoryPage() {
     });
   };
 
-  const getLatLngFromProp = (prop: any) => {
+  const getLatLngFromProp = (prop: InventoryProperty) => {
     const { lat, lng } = parseGeoCoordinates(prop.lat_lng, prop.city, prop.address);
     return { lat: lat.toString(), lng: lng.toString() };
   };

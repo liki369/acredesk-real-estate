@@ -6,44 +6,55 @@
  */
 
 import React, { useState, useEffect } from "react";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, Building2, PhoneCall, User, ShieldCheck } from "lucide-react";
+import { Home, Compass, PlusCircle, Heart, User, LayoutDashboard } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { AuthModal } from "@/components/AuthModal";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   useEffect(() => {
+    let active = true;
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      setUser(data.user);
-    });
+    supabase.auth
+      .getUser()
+      .then(({ data }) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        if (active) setUser(null);
+      });
 
     const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      if (active) setUser(session?.user ?? null);
     });
 
     return () => {
+      active = false;
       authListener?.subscription.unsubscribe();
     };
   }, []);
 
-  // Hide on dashboard or admin pages
   if (pathname?.startsWith("/dashboard") || pathname?.startsWith("/admin")) {
     return null;
   }
 
   const isHome = pathname === "/";
-  const isContact = pathname === "/contact";
+  const isExplore = pathname === "/explore" || pathname?.startsWith("/explore/");
+  const isSell = pathname?.startsWith("/dashboard/listings/new");
+  const isSaved = pathname === "/saved";
 
   return (
     <>
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-xl border-t border-border px-3 py-2 flex items-center justify-around shadow-2xl transition-colors">
-        {/* Home */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-md border-t border-border px-2 py-1.5 flex items-center justify-around shadow-lg transition-colors"
+      >
         <Link
           href="/"
           onClick={() => {
@@ -51,66 +62,65 @@ export function MobileBottomNav() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             }
           }}
-          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
-            isHome ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"
+          className={`min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            isHome ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          <Home className={`w-5 h-5 ${isHome ? "text-primary" : "text-muted-foreground"}`} />
+          <Home className={`w-5 h-5 ${isHome ? "text-[#14251D] dark:text-[#D8B66A]" : ""}`} />
           <span>Home</span>
         </Link>
 
-        {/* Listings */}
-        <button
-          type="button"
-          onClick={() => {
-            if (isHome) {
-              const el = document.getElementById("featured-listings");
-              if (el) {
-                el.scrollIntoView({ behavior: "smooth" });
-                return;
-              }
-            }
-            window.location.href = "/#featured-listings";
-          }}
-          className="flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <Building2 className="w-5 h-5 text-muted-foreground" />
-          <span>Listings</span>
-        </button>
-
-        {/* Contact Desk */}
         <Link
-          href="/contact"
-          className={`flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium transition-colors ${
-            isContact ? "text-primary font-bold" : "text-muted-foreground hover:text-foreground"
+          href="/explore"
+          className={`min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            isExplore ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
           }`}
         >
-          <PhoneCall className={`w-5 h-5 ${isContact ? "text-primary" : "text-muted-foreground"}`} />
-          <span>Contact</span>
+          <Compass className={`w-5 h-5 ${isExplore ? "text-[#14251D] dark:text-[#D8B66A]" : ""}`} />
+          <span>Explore</span>
         </Link>
 
-        {/* Account / Sign In */}
-        <button
-          type="button"
-          onClick={() => setAuthModalOpen(true)}
-          className="flex flex-col items-center gap-1 py-1 px-3 rounded-lg text-[10px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+        <Link
+          href="/dashboard/listings/new"
+          className={`min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            isSell ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+          }`}
         >
-          {user ? (
-            <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-[10px]">
-              {user.email?.slice(0, 1).toUpperCase()}
-            </div>
-          ) : (
-            <User className="w-5 h-5 text-muted-foreground" />
-          )}
-          <span>Account</span>
-        </button>
+          <PlusCircle className="w-5 h-5 text-[#14251D] dark:text-[#D8B66A]" />
+          <span>Sell</span>
+        </Link>
+
+        <Link
+          href="/saved"
+          className={`min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+            isSaved ? "text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          <Heart className={`w-5 h-5 ${isSaved ? "text-[#14251D] dark:text-[#D8B66A]" : ""}`} />
+          <span>Saved</span>
+        </Link>
+
+        {user ? (
+          <Link
+            href="/dashboard"
+            className="min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <LayoutDashboard className="w-5 h-5 text-[#14251D] dark:text-[#D8B66A]" />
+            <span>Dashboard</span>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAuthModalOpen(true)}
+            className="min-h-[44px] min-w-[52px] flex flex-col items-center justify-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <User className="w-5 h-5" />
+            <span>Account</span>
+          </button>
+        )}
       </nav>
 
-      {/* Auth Modal Triggerable from Mobile Bottom Nav */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-      />
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </>
   );
 }

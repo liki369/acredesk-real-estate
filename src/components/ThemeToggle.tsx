@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useTheme } from "@/components/ThemeProvider";
 import { Sun, Moon } from "lucide-react";
 
@@ -9,13 +9,11 @@ interface ThemeToggleProps {
   showLabel?: boolean;
 }
 
+const emptySubscribe = () => () => {};
+
 export function ThemeToggle({ className = "", showLabel = false }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const toggleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -48,9 +46,9 @@ export function ThemeToggle({ className = "", showLabel = false }: ThemeTogglePr
       aria-label={isDark ? "Switch to Light Theme" : "Switch to Dark Theme"}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 text-amber-400 transition-transform duration-300 rotate-0 hover:rotate-45" />
+        <Sun className="w-4 h-4 text-[#D8B66A] transition-transform duration-300 rotate-0 hover:rotate-45" />
       ) : (
-        <Moon className="w-4 h-4 text-indigo-500 transition-transform duration-300 -rotate-12 hover:rotate-0" />
+        <Moon className="w-4 h-4 text-[#14251D] transition-transform duration-300 -rotate-12 hover:rotate-0" />
       )}
       {showLabel && (
         <span>{isDark ? "Light Mode" : "Dark Mode"}</span>

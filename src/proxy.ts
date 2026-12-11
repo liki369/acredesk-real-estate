@@ -14,14 +14,13 @@ export async function proxy(request: NextRequest) {
   const isAdminRoute = pathname.startsWith("/admin");
   const isDashboardRoute = pathname.startsWith("/dashboard");
 
-  // Enforce mandatory login for Admin & Dashboard routes (except admin auth portals)
+  // Enforce mandatory login for Admin & Dashboard routes (except public admin login/reset)
   if (
     (isAdminRoute || isDashboardRoute) &&
     pathname !== "/admin/login" &&
-    pathname !== "/admin/signup" &&
     pathname !== "/admin/forgot-password"
   ) {
-    let response = NextResponse.next();
+    const response = NextResponse.next();
 
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,

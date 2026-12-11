@@ -22,7 +22,6 @@ function ContactForm() {
   });
   const [stepError, setStepError] = useState("");
 
-  // @ts-ignore
   const [state, formAction] = useActionState(submitLead, null);
 
   const handleStep1Next = () => {

@@ -9,9 +9,23 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { ShieldCheck, Lock, Eye, FileText, ChevronRight, CheckCircle2 } from "lucide-react";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://acredesk-real-estate.vercel.app";
+
 export const metadata = {
   title: "Privacy Policy | AcreDesk™",
-  description: "Privacy policy, data protection standards, and security protocols of the AcreDesk real estate platform.",
+  description:
+    "Privacy policy, private document protection, opted-in seller visibility, and security protocols of the AcreDesk real estate platform.",
+  alternates: {
+    canonical: `${SITE_URL}/privacy`,
+  },
+  openGraph: {
+    title: "Privacy Policy | AcreDesk™",
+    description:
+      "Privacy policy, private document protection, and security protocols of AcreDesk.",
+    url: `${SITE_URL}/privacy`,
+    type: "article",
+  },
 };
 
 export default function PrivacyPage() {
@@ -59,9 +73,10 @@ export default function PrivacyPage() {
               We collect information to facilitate property discovery, buyer-broker communications, and authenticated portal access:
             </p>
             <ul className="list-disc list-inside space-y-2 text-sm text-muted-foreground">
-              <li><strong className="text-foreground">Contact Inquiries:</strong> Name, phone number, email address, and specific interest details submitted via property contact or lead forms.</li>
-              <li><strong className="text-foreground">Authentication Data:</strong> Login credentials, encrypted passwords, and session tokens for registered users and verified administrators.</li>
-              <li><strong className="text-foreground">Platform Telemetry:</strong> Device types, browser signatures, and anonymized access logs to prevent malicious scraping and safeguard infrastructure.</li>
+              <li><strong className="text-foreground">Contact Inquiries &amp; Messages:</strong> Name, phone number, email address, and messages submitted via property enquiry forms, visible only to the participating buyer, seller, and authorized platform administrators.</li>
+              <li><strong className="text-foreground">Private Verification Documents:</strong> Ownership documents uploaded during listing submission are stored in private storage and are strictly excluded from public property views.</li>
+              <li><strong className="text-foreground">Opted-In Storefront Details:</strong> Seller phone, email, WhatsApp, and location are displayed publicly only when explicitly enabled in your profile visibility settings.</li>
+              <li><strong className="text-foreground">Authentication &amp; Telemetry:</strong> Login credentials, session tokens, and anonymized view/access logs to prevent malicious scraping and safeguard infrastructure.</li>
             </ul>
           </section>
 
@@ -124,7 +139,10 @@ export default function PrivacyPage() {
               <span className="text-primary text-sm font-mono">04.</span> Data Security &amp; Storage
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              We employ enterprise-grade security protocols, including TLS encryption in transit, row-level security policies (RLS) on PostgreSQL databases, and role-based access control (RBAC). Access to user contact details and lead notes is restricted strictly to authorized CRM administrators.
+              We use TLS encryption in transit, PostgreSQL row-level security (RLS) policies, and role-based access control. AcreDesk is an online property discovery platform and does not guarantee property title or act as a party to transactions. For data rights, see our{" "}
+              <Link href="/legal/grievance-redressal" className="text-primary underline">
+                Grievance Redressal &amp; Data Rights Policy
+              </Link>.
             </p>
           </section>
 

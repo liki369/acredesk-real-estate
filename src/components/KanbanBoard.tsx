@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 import {
   DndContext,
   DragOverlay,
@@ -109,15 +111,14 @@ function DroppableColumn({ id, title, count, children }: { id: string, title: st
 export default function KanbanBoard({ initialLeads, onStageChange }: BoardProps) {
   const [leads, setLeads] = useState<Lead[]>(initialLeads);
   const [activeLead, setActiveLead] = useState<Lead | null>(null);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   // Synchronize internal state when props update
   useEffect(() => {
-    setLeads(initialLeads);
+    const id = requestAnimationFrame(() => {
+      setLeads(initialLeads);
+    });
+    return () => cancelAnimationFrame(id);
   }, [initialLeads]);
 
   const sensors = useSensors(

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 
 type Theme = "dark" | "light";
 
@@ -10,27 +10,31 @@ interface ThemeProviderState {
 }
 
 const initialState: ThemeProviderState = {
-  theme: "dark",
+  theme: "light",
   setTheme: () => null,
 };
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
+const emptySubscribe = () => () => {};
+
 export function ThemeProvider({
   children,
-  defaultTheme = "dark",
+  defaultTheme = "light",
 }: {
   children: React.ReactNode;
   defaultTheme?: Theme;
 }) {
   const [theme, setTheme] = useState<Theme>(defaultTheme);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
-    setMounted(true);
     const storedTheme = localStorage.getItem("acredesk-theme") as Theme | null;
-    if (storedTheme) {
-      setTheme(storedTheme);
+    if (storedTheme === "dark" || storedTheme === "light") {
+      const id = requestAnimationFrame(() =>
+        setTheme((prev) => (prev === storedTheme ? prev : storedTheme))
+      );
+      return () => cancelAnimationFrame(id);
     }
   }, []);
 

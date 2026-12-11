@@ -7,7 +7,6 @@ import { ShieldCheck, Lock, ArrowLeft, UserPlus, Eye, EyeOff } from "lucide-reac
 
 export default function AdminSignupPage() {
   const [showPassword, setShowPassword] = useState(false);
-  // @ts-ignore
   const [state, formAction] = useActionState(signupAdmin, null);
 
   return (
@@ -63,12 +62,18 @@ export default function AdminSignupPage() {
               CRM Admin Registration
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-white mb-2">Create CRM Admin Account</h2>
-            <p className="text-sm text-muted-foreground">Register an administrator or dealer account for CRM Dashboard access.</p>
+            <p className="text-sm text-muted-foreground">Provision a new CRM Administrator account (requires an active superadmin session).</p>
           </div>
 
           {state?.error && (
             <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-4 rounded-xl mb-6 text-xs font-medium leading-relaxed">
               {state.error}
+            </div>
+          )}
+
+          {state?.success && (
+            <div className="bg-emerald-500/10 border border-emerald-500/50 text-emerald-400 p-4 rounded-xl mb-6 text-xs font-medium leading-relaxed">
+              {state.message || "Admin account created successfully."}
             </div>
           )}
 

@@ -113,13 +113,9 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Admin Portal Login</span>
               </Link>
-              <Link
-                href="/admin/signup"
-                onClick={onClose}
-                className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-border text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-              >
-                <span>Register as Admin</span>
-              </Link>
+              <p className="text-[11px] text-center text-muted-foreground pt-1">
+                Authorized superadmin accounts only.
+              </p>
             </div>
           </div>
         </div>

@@ -9,9 +9,23 @@ import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { ShieldCheck, Lock, AlertTriangle, Scale, FileText, ChevronRight } from "lucide-react";
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://acredesk-real-estate.vercel.app";
+
 export const metadata = {
   title: "Terms of Service | AcreDesk™",
-  description: "Terms of Service, Intellectual Property policies, and user agreements for the AcreDesk real estate platform.",
+  description:
+    "Terms of Service, marketplace scope, listing entitlements, and intellectual property policies for the AcreDesk real estate platform.",
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
+  openGraph: {
+    title: "Terms of Service | AcreDesk™",
+    description:
+      "Terms of Service, marketplace scope, listing entitlements, and intellectual property policies for AcreDesk.",
+    url: `${SITE_URL}/terms`,
+    type: "article",
+  },
 };
 
 export default function TermsPage() {
@@ -128,10 +142,13 @@ export default function TermsPage() {
           {/* Section 6 - Listings and Disclaimers */}
           <section className="space-y-3">
             <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-              <span className="text-primary text-sm font-mono">06.</span> Listing Accuracy &amp; Diligence Disclaimer
+              <span className="text-primary text-sm font-mono">06.</span> Discovery Platform &amp; No Title Guarantee Disclaimer
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              While AcreDesk strives for verified documentation and accurate plot listings, all properties, dimensions, boundary coordinates, and pricing details are subject to on-ground verification, municipal approvals, and independent legal title search. AcreDesk provides the Platform on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind.
+              AcreDesk is an online property discovery and listing marketplace supporting property sales in India (INR). AcreDesk is not a party to any real estate transaction, does not hold escrow or earnest funds, does not provide legal or title opinions, and does not guarantee property title, ownership, valuation, RERA status, or regulatory compliance. All properties, dimensions, boundary coordinates, and pricing details are subject to independent legal title search and on-ground verification by buyers and sellers. AcreDesk provides the Platform on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind.
+            </p>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Eligible members receive one lifetime free first-listing entitlement, consumed on first non-draft submission and not reset by archiving or marking a property sold. Paid subscriptions (Seller Plus, Seller Pro) govern concurrent active listing capacity; live payment checkout remains disabled unless payment provider credentials are configured.
             </p>
           </section>
 

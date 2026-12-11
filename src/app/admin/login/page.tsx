@@ -11,7 +11,6 @@ function AdminLoginForm() {
   const errorParam = searchParams.get("error");
   const [showPassword, setShowPassword] = useState(false);
   
-  // @ts-ignore
   const [state, formAction] = useActionState(loginAdmin, null);
 
   return (
@@ -131,10 +130,7 @@ function AdminLoginForm() {
 
           <div className="mt-8 pt-6 border-t border-border/60 text-center space-y-3">
             <p className="text-xs text-muted-foreground">
-              Don&apos;t have a CRM Admin account?{" "}
-              <Link href="/admin/signup" className="text-primary font-semibold hover:underline">
-                Create Admin Account
-              </Link>
+              Admin access is provisioned by existing superadmins only.
             </p>
             <p className="text-xs text-slate-500">
               Are you a buyer or client?{" "}
